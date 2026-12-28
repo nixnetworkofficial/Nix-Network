@@ -1,0 +1,8 @@
+{
+  "name": "Remix Nix Network Hub",
+  "description": "Production-ready web app and digital marketplace for creative agency services, assets, and custom AI tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

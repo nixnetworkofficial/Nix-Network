@@ -1,0 +1,741 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-emerald-neon: #00ff88;
+  --color-emerald-deep: #10b981;
+  --color-oled: #000000;
+  --color-surface: #080808;
+  --color-line: #18181b;
+}
+
+@layer base {
+  :root {
+    --accent-primary: #00ff88;
+    --accent-color: #00ff88;
+    --accent-hue: 152;
+    --accent-primary-rgb: 0, 255, 136;
+    --accent-primary-ink: #000000;
+    --accent-primary-hover: #19ff96;
+    --nix-ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html {
+    background-color: #000000;
+    color: #ffffff;
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: #000000;
+    color: #ffffff;
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    outline-color: var(--accent-primary);
+  }
+}
+
+/* Subtle OLED architectural grid */
+.nix-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 20%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 20%, transparent 80%);
+}
+
+/* Crisp static radial emerald ambient field (zero continuous background loop) */
+.nix-ambient-glow {
+  transform: translate3d(-50%, -12%, 0);
+  opacity: 0.24;
+}
+
+/* Featherweight opacity-only live status pulse */
+@keyframes nixLivePulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.52;
+  }
+}
+
+.nix-live-dot {
+  animation: nixLivePulse 2.4s var(--nix-ease-spring) infinite;
+}
+
+/* Off-screen catalog card rendering optimization for budget/low-RAM devices */
+.nix-cv-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 360px 440px;
+}
+
+/* GPU-locked crisp surface card (no expensive shadow repaints on mobile) */
+.spotlight-card {
+  position: relative;
+  background-color: #080B0A;
+  border: 1px solid #18181b;
+  transition:
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(var(--accent-primary-rgb), 0.10),
+    transparent 65%
+  );
+}
+
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(var(--accent-primary-rgb), 0.45),
+    transparent 60%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+
+@media (hover: hover) {
+  .spotlight-card:hover {
+    background-color: #0B100E;
+    border-color: rgba(var(--accent-primary-rgb), 0.36);
+    transform: translate3d(0, -3px, 0);
+  }
+
+  .spotlight-card:hover::before,
+  .spotlight-card:hover::after {
+    opacity: 1;
+  }
+}
+
+.spotlight-card:active,
+.spotlight-card:focus-within {
+  border-color: rgba(var(--accent-primary-rgb), 0.34);
+  background-color: #0B100E;
+}
+
+@media (hover: none) {
+  .spotlight-card::before,
+  .spotlight-card::after {
+    display: none;
+  }
+}
+
+/* Silky 260ms weighted tactile button & filter pill interactions (compositor-only) */
+.btn-tactile {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  touch-action: manipulation;
+}
+
+.btn-tactile:hover {
+  transform: translate3d(0, -1px, 0);
+}
+
+.btn-tactile:active {
+  transform: translate3d(0, 0, 0) scale(0.97);
+}
+
+/* Weighted tab panel & gentle staggered card entrance (320ms GPU only) */
+@keyframes nixFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nix-tab-panel {
+  animation: nixFadeUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.nix-stagger-card {
+  animation: nixFadeUp 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(min(var(--stagger-i, 0), 6) * 28ms);
+}
+
+/* Fluid Drawers & Modals (360ms open / 300ms close, 320ms modal, compositor-only) */
+@keyframes nixBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes nixBackdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.nix-backdrop-in {
+  animation: nixBackdropIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nix-backdrop-out {
+  animation: nixBackdropOut 280ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes nixDrawerSlide {
+  from {
+    opacity: 0.65;
+    transform: translate3d(44px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes nixDrawerSlideOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(44px, 0, 0);
+  }
+}
+
+.nix-drawer-slide {
+  animation: nixDrawerSlide 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.nix-drawer-slide-out {
+  animation: nixDrawerSlideOut 300ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes nixModalIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes nixModalOut {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.96);
+  }
+}
+
+.nix-modal-in {
+  animation: nixModalIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.nix-modal-out {
+  animation: nixModalOut 260ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes nixAccordionIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nix-accordion-in {
+  animation: nixAccordionIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Checkbox & Save confirmation pulses (280ms silky spring) */
+@keyframes nixCheckPop {
+  0% {
+    transform: scale(0.76);
+  }
+  60% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.nix-check-pop {
+  animation: nixCheckPop 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes nixSavePulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.85;
+  }
+  55% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.nix-save-pulse {
+  animation: nixSavePulse 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Scroll reveal driven by IntersectionObserver (GPU only) */
+.reveal {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+  transition:
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Confirmation checkmark draw animation */
+@keyframes drawStroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.check-draw {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: drawStroke 420ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+}
+
+@keyframes scalePop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.confirm-pop {
+  animation: scalePop 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Audio equalizer bars for BGM preview studio */
+@keyframes eqPulse {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+}
+
+.eq-bar.is-playing {
+  animation: eqPulse var(--eq-dur, 0.9s) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation-delay: var(--eq-delay, 0s);
+}
+
+/* Custom sleek OLED scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f46;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Silky 300ms GPU-composited morphing cart bar animations */
+@keyframes qtyCartGlide {
+  0% {
+    opacity: 0.45;
+    transform: translate3d(14px, 0, 0) scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(-1px, 0, 0) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.qty-cart-glide {
+  animation: qtyCartGlide 300ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes qtyNumberPop {
+  0% {
+    opacity: 0.6;
+    transform: translate3d(0, 2px, 0) scale(0.8);
+  }
+  58% {
+    opacity: 1;
+    transform: translate3d(0, -1px, 0) scale(1.16);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.qty-number-pop {
+  display: inline-block;
+  animation: qtyNumberPop 280ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes pinShake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  18% { transform: translate3d(-7px, 0, 0); }
+  36% { transform: translate3d(7px, 0, 0); }
+  54% { transform: translate3d(-5px, 0, 0); }
+  72% { transform: translate3d(5px, 0, 0); }
+  88% { transform: translate3d(-2px, 0, 0); }
+}
+
+.pin-shake {
+  animation: pinShake 280ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* Two-Stage Order Confirmation Celebration (~2.9s Cinematic Timing, GPU-only) */
+@keyframes nixSplashBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.nix-splash-backdrop-in {
+  animation: nixSplashBackdropIn 350ms ease-out both;
+}
+
+@keyframes nixSplashOverlayOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+.nix-splash-out {
+  animation: nixSplashOverlayOut 450ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes nixSplashBadge {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.nix-splash-badge {
+  animation: nixSplashBadge 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes nixSplashBreathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+.nix-splash-breathe {
+  animation: nixSplashBreathe 1.8s ease-in-out 550ms infinite;
+}
+
+@keyframes nixSplashPulseRing {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+.nix-splash-pulse-1 {
+  animation: nixSplashPulseRing 900ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.nix-splash-pulse-2 {
+  animation: nixSplashPulseRing 1150ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both;
+}
+
+@keyframes nixSplashCheckDraw {
+  0% {
+    stroke-dashoffset: 56;
+    transform: scale(0.92);
+  }
+  78% {
+    stroke-dashoffset: 0;
+    transform: scale(1.06);
+  }
+  100% {
+    stroke-dashoffset: 0;
+    transform: scale(1);
+  }
+}
+
+.nix-splash-check {
+  stroke-dasharray: 56;
+  stroke-dashoffset: 56;
+  transform-origin: center;
+  animation: nixSplashCheckDraw 550ms cubic-bezier(0.16, 1, 0.3, 1) 140ms forwards;
+}
+
+@keyframes nixSplashSparkle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.35);
+  }
+  28% {
+    opacity: 1;
+    transform: translate3d(calc(var(--sx) * 0.48), calc(var(--sy) * 0.48), 0) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--sx), var(--sy), 0) scale(0.2);
+  }
+}
+
+.nix-splash-sparkle {
+  animation: nixSplashSparkle 920ms cubic-bezier(0.22, 1, 0.36, 1) var(--sdelay, 180ms) both;
+}
+
+@keyframes nixSplashTextUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.nix-splash-text-1 {
+  animation: nixSplashTextUp 450ms cubic-bezier(0.16, 1, 0.3, 1) 240ms both;
+}
+
+.nix-splash-text-2 {
+  animation: nixSplashTextUp 450ms cubic-bezier(0.16, 1, 0.3, 1) 390ms both;
+}
+
+@keyframes nixOrderPassEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.nix-order-pass-in {
+  animation: nixOrderPassEnter 420ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+@keyframes nixDecisionBar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.nix-decision-bar {
+  animation: nixDecisionBar 4500ms linear forwards;
+}
+
+/* Animated rainbow swatch preview for RGB Chroma Cycle card (GPU-only) */
+@keyframes rgbChromaSwatchFlow {
+  0% {
+    background-position: 0% 50%;
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    background-position: 100% 50%;
+    filter: hue-rotate(180deg);
+  }
+  100% {
+    background-position: 0% 50%;
+    filter: hue-rotate(360deg);
+  }
+}
+
+.rgb-chroma-swatch {
+  background: linear-gradient(
+    135deg,
+    #ff3b5c 0%,
+    #ffb700 18%,
+    #00ff88 38%,
+    #00e5ff 58%,
+    #7c3aed 78%,
+    #ec4899 100%
+  );
+  background-size: 220% 220%;
+  animation: rgbChromaSwatchFlow 4.2s linear infinite;
+  will-change: background-position, filter;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rgb-chroma-swatch {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+  .nix-live-dot,
+  .nix-decision-bar,
+  .nix-tab-panel,
+  .nix-stagger-card,
+  .nix-backdrop-in,
+  .nix-backdrop-out,
+  .nix-drawer-slide,
+  .nix-drawer-slide-out,
+  .nix-modal-in,
+  .nix-modal-out,
+  .nix-accordion-in,
+  .nix-check-pop,
+  .nix-save-pulse,
+  .eq-bar.is-playing,
+  .confirm-pop,
+  .check-draw,
+  .qty-cart-glide,
+  .qty-number-pop,
+  .pin-shake,
+  .nix-splash-backdrop-in,
+  .nix-splash-out,
+  .nix-splash-badge,
+  .nix-splash-breathe,
+  .nix-splash-pulse-1,
+  .nix-splash-pulse-2,
+  .nix-splash-check,
+  .nix-splash-sparkle,
+  .nix-splash-text-1,
+  .nix-splash-text-2,
+  .nix-order-pass-in {
+    animation: none !important;
+  }
+  .nix-splash-check {
+    stroke-dashoffset: 0;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .spotlight-card:hover,
+  .btn-tactile:hover,
+  .btn-tactile:active {
+    transform: none;
+  }
+}
